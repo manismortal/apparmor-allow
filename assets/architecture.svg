@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1B24"/>
+      <stop offset="100%" stop-color="#2A1626"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E95420"/>
+      <stop offset="100%" stop-color="#F27D52"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="280" rx="16" fill="url(#bg)"/>
+  <text x="480" y="38" text-anchor="middle" fill="#FFFFFF" font-family="Ubuntu, Inter, sans-serif" font-size="18" font-weight="700">Privilege-Separated AppArmor Architecture</text>
+
+  <!-- Box 1: Unprivileged Sources -->
+  <rect x="34" y="68" width="215" height="172" rx="12" fill="#2A2633" stroke="#453E54" stroke-width="1.5"/>
+  <text x="141" y="96" text-anchor="middle" fill="#F27D52" font-family="Ubuntu, sans-serif" font-size="14" font-weight="700">1. Unprivileged Read</text>
+  <text x="141" y="124" text-anchor="middle" fill="#D7D3E0" font-family="monospace" font-size="12">journalctl -k (DENIED)</text>
+  <text x="141" y="150" text-anchor="middle" fill="#D7D3E0" font-family="monospace" font-size="12">AI &amp; CLI Tool Scanner</text>
+  <text x="141" y="176" text-anchor="middle" fill="#D7D3E0" font-family="monospace" font-size="12">/etc/apparmor.d/ scan</text>
+  <text x="141" y="202" text-anchor="middle" fill="#D7D3E0" font-family="monospace" font-size="12">/proc/sys/kernel/apparmor*</text>
+  <text x="141" y="226" text-anchor="middle" fill="#9B93AB" font-family="sans-serif" font-size="11">Runs as normal user</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M254 154 L296 154" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="294,148 306,154 294,160" fill="#F27D52"/>
+
+  <!-- Box 2: GTK4 UI -->
+  <rect x="310" y="68" width="205" height="172" rx="12" fill="#2A2633" stroke="#E95420" stroke-width="1.5"/>
+  <text x="412" y="96" text-anchor="middle" fill="#FFFFFF" font-family="Ubuntu, sans-serif" font-size="14" font-weight="700">2. GTK4 + Libadwaita UI</text>
+  <text x="412" y="128" text-anchor="middle" fill="#D7D3E0" font-family="sans-serif" font-size="12">Plain-English diagnosis</text>
+  <text x="412" y="154" text-anchor="middle" fill="#D7D3E0" font-family="sans-serif" font-size="12">Editable profile preview</text>
+  <text x="412" y="180" text-anchor="middle" fill="#D7D3E0" font-family="sans-serif" font-size="12">Batch AI/CLI selector</text>
+  <text x="412" y="218" text-anchor="middle" fill="#7AD38D" font-family="sans-serif" font-size="11">GUI never runs as root</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M520 154 L568 154" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="566,148 578,154 566,160" fill="#F27D52"/>
+  <text x="548" y="142" text-anchor="middle" fill="#F6B89E" font-family="monospace" font-size="11">pkexec</text>
+
+  <!-- Box 3: Root Helper -->
+  <rect x="582" y="68" width="180" height="172" rx="12" fill="#2A2633" stroke="#453E54" stroke-width="1.5"/>
+  <text x="672" y="96" text-anchor="middle" fill="#F27D52" font-family="Ubuntu, sans-serif" font-size="14" font-weight="700">3. Validated Helper</text>
+  <text x="672" y="126" text-anchor="middle" fill="#D7D3E0" font-family="monospace" font-size="12">helper.py (JSON stdin)</text>
+  <text x="672" y="152" text-anchor="middle" fill="#D7D3E0" font-family="sans-serif" font-size="12">Strict path validation</text>
+  <text x="672" y="178" text-anchor="middle" fill="#D7D3E0" font-family="sans-serif" font-size="12">No shell=True calls</text>
+  <text x="672" y="204" text-anchor="middle" fill="#7AD38D" font-family="sans-serif" font-size="12">Auto-rollback on error</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M767 154 L802 154" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="800,148 812,154 800,160" fill="#F27D52"/>
+
+  <!-- Box 4: Kernel -->
+  <rect x="816" y="68" width="114" height="172" rx="12" fill="#351C28" stroke="#E95420" stroke-width="1.5"/>
+  <text x="873" y="104" text-anchor="middle" fill="#FFFFFF" font-family="Ubuntu, sans-serif" font-size="13" font-weight="700">4. AppArmor</text>
+  <text x="873" y="136" text-anchor="middle" fill="#F6D5C7" font-family="monospace" font-size="11">apparmor_parser</text>
+  <text x="873" y="162" text-anchor="middle" fill="#F6D5C7" font-family="monospace" font-size="11">/etc/apparmor.d</text>
+  <text x="873" y="188" text-anchor="middle" fill="#F6D5C7" font-family="monospace" font-size="11">sysctl.d</text>
+  <text x="873" y="218" text-anchor="middle" fill="#7AD38D" font-family="sans-serif" font-size="11">Enforced live</text>
+</svg>
