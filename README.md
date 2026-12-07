@@ -81,7 +81,15 @@ Pick an executable, `.AppImage` (automatically matches `/tmp/.mount_<App>*/**`),
 
 ## Installation
 
-### Option 1: Install `.deb` Package (Recommended)
+### Option 1: Install via APT Repository (Recommended — Automatic Updates)
+
+```bash
+curl -fsSL https://manismortal.github.io/apparmor-allow/apparmor-allow.gpg | sudo tee /usr/share/keyrings/apparmor-allow.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/apparmor-allow.gpg] https://manismortal.github.io/apparmor-allow stable main" | sudo tee /etc/apt/sources.list.d/apparmor-allow.list
+sudo apt update && sudo apt install apparmor-allow
+```
+
+### Option 2: Download `.deb` Package
 
 Download the latest `.deb` from [**GitHub Releases**](https://github.com/manismortal/apparmor-allow/releases) and install:
 
@@ -89,7 +97,7 @@ Download the latest `.deb` from [**GitHub Releases**](https://github.com/manismo
 sudo apt install ./apparmor-allow_*.deb
 ```
 
-### Option 2: Install from Source
+### Option 3: Install from Source
 
 ```bash
 git clone https://github.com/manismortal/apparmor-allow.git
@@ -139,6 +147,8 @@ python3 -m unittest discover -s tests -v
 # Build a .deb package into dist/
 ./packaging/build_deb.sh
 ```
+
+`debian/` source packaging is also included for Launchpad PPA / `dpkg-buildpackage`.
 
 ---
 

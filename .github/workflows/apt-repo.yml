@@ -1,0 +1,124 @@
+name: Deploy APT Repository (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apparmor_allow/**"
+      - "packaging/**"
+      - "main.py"
+      - ".github/workflows/apt-repo.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-apt-repo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install APT packaging tools
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils gnupg
+
+      - name: Build .deb package
+        run: |
+          chmod +x packaging/build_deb.sh
+          ./packaging/build_deb.sh
+
+      - name: Generate APT repository metadata
+        run: |
+          mkdir -p _site/pool/main/a/apparmor-allow _site/dists/stable/main/binary-all
+          cp dist/apparmor-allow_*.deb _site/pool/main/a/apparmor-allow/
+          cp assets/banner.png _site/banner.png
+          cp assets/apparmor-allow.svg _site/icon.svg
+
+          (
+            cd _site
+            dpkg-scanpackages --multiversion pool/ > dists/stable/main/binary-all/Packages
+            gzip -k -f dists/stable/main/binary-all/Packages
+            apt-ftparchive \
+              -o APT::FTPArchive::Release::Origin="AppArmor Allow" \
+              -o APT::FTPArchive::Release::Label="AppArmor Allow APT Repository" \
+              -o APT::FTPArchive::Release::Suite="stable" \
+              -o APT::FTPArchive::Release::Codename="stable" \
+              -o APT::FTPArchive::Release::Architectures="all" \
+              -o APT::FTPArchive::Release::Components="main" \
+              -o APT::FTPArchive::Release::Description="APT repository for apparmor-allow (Ubuntu GTK4 GUI)" \
+              release dists/stable > dists/stable/Release
+          )
+
+      - name: Sign APT Release with GPG
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APT_GPG_PRIVATE_KEY" ]; then
+            echo "APT_GPG_PRIVATE_KEY secret is not set; skipping GPG signature."
+            exit 0
+          fi
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
+          chmod 700 "$GNUPGHOME"
+          printf "%s\n" "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')"
+          gpg --batch --export "$KEY_ID" > _site/apparmor-allow.gpg
+          gpg --batch --armor --export "$KEY_ID" > _site/apparmor-allow.asc
+          gpg --batch --yes --pinentry-mode loopback --default-key "$KEY_ID" -abs -o _site/dists/stable/Release.gpg _site/dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --default-key "$KEY_ID" --clearsign -o _site/dists/stable/InRelease _site/dists/stable/Release
+          rm -rf "$GNUPGHOME"
+
+      - name: Generate APT landing page
+        run: |
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>AppArmor Allow — Ubuntu APT Repository</title>
+            <style>
+              body { font-family: Ubuntu, system-ui, sans-serif; background: #18141d; color: #f3f1f6; max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+              img { max-width: 100%; border-radius: 12px; }
+              pre { background: #26202e; padding: 14px 16px; border-radius: 10px; overflow-x: auto; border: 1px solid #3c3349; }
+              code { font-family: ui-monospace, monospace; color: #ffb399; }
+              a { color: #ff7747; }
+            </style>
+          </head>
+          <body>
+            <p><img src="banner.png" alt="AppArmor Allow"></p>
+            <h1>AppArmor Allow — APT Repository</h1>
+            <p>Install and receive automatic updates on Ubuntu (24.04 / 25.04 / 26.04) using <code>apt</code>:</p>
+            <pre><code>curl -fsSL https://manismortal.github.io/apparmor-allow/apparmor-allow.gpg | sudo tee /usr/share/keyrings/apparmor-allow.gpg &gt; /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/apparmor-allow.gpg] https://manismortal.github.io/apparmor-allow stable main" | sudo tee /etc/apt/sources.list.d/apparmor-allow.list
+          sudo apt update &amp;&amp; sudo apt install apparmor-allow</code></pre>
+            <p>
+              <a href="https://github.com/manismortal/apparmor-allow">GitHub Repository</a> ·
+              <a href="https://github.com/manismortal/apparmor-allow/releases">Releases (.deb)</a> ·
+              <a href="apparmor-allow.asc">GPG Public Key (.asc)</a>
+            </p>
+          </body>
+          </html>
+          HTML
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

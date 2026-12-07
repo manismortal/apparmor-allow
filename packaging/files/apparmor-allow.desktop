@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=AppArmor Allow
+Comment=Inspect AppArmor denials and allow restricted apps, AppImages, and AI CLI tools
+Exec=/usr/bin/apparmor-allow
+Icon=apparmor-allow
+Terminal=false
+Type=Application
+Categories=System;Security;Settings;GTK;
+Keywords=apparmor;security;sandbox;userns;permission;profile;ai;cli;
+StartupNotify=true

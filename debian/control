@@ -1,0 +1,17 @@
+Source: apparmor-allow
+Section: utils
+Priority: optional
+Maintainer: Tanvir Mahdi <57477040+manismortal@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/manismortal/apparmor-allow
+Rules-Requires-Root: no
+
+Package: apparmor-allow
+Architecture: all
+Depends: ${misc:Depends}, python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, apparmor, pkexec | policykit-1
+Description: Native Ubuntu GTK4 GUI to resolve AppArmor restrictions
+ AppArmor Allow inspects recent kernel AppArmor denials, discovers installed
+ AI and CLI tools, creates safe per-app user-namespace allow profiles for
+ Electron apps and AppImages, and lets you manage /etc/apparmor.d/ profile
+ modes without requiring apparmor-utils.

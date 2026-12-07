@@ -1,0 +1,6 @@
+apparmor-allow (1.0.0-1) noble; urgency=medium
+
+  * Initial release with Denials inspector, AI & CLI batch allow, Allow App
+    wizard, Profiles manager, and System sysctl controls.
+
+ -- Tanvir Mahdi <57477040+manismortal@users.noreply.github.com>  Mon, 07 Dec 2026 10:55:00 +0600

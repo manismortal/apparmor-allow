@@ -1,0 +1,5 @@
+main.py usr/share/apparmor-allow/
+apparmor_allow/*.py usr/share/apparmor-allow/apparmor_allow/
+assets/apparmor-allow.svg usr/share/icons/hicolor/scalable/apps/
+packaging/files/apparmor-allow usr/bin/
+packaging/files/apparmor-allow.desktop usr/share/applications/
